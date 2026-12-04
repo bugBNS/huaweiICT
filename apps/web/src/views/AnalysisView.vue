@@ -12,7 +12,7 @@ const videoName = ref('demo_cross.mp4')
 const timeline = ref(0)
 const busy = ref(false)
 const error = ref('')
-const videoSrc = '/media/zhixun_sample_annotated.mp4'
+const videoSrc = '/media/zhixun_sample_annotated.mp4?v=2'
 
 const maxFrame = computed(() => Math.max(0, (tracks.value?.tracks[0]?.points.length || 1) - 1))
 const statusText = computed(() => ({

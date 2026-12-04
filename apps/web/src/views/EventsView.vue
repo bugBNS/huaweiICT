@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { api } from '../api'
 
 const experiments = ref<any>(null)
-const demoVideo = '/media/zhixun_demo_full.mp4'
+const demoVideo = '/media/zhixun_demo_full.mp4?v=2'
 
 onMounted(async () => { experiments.value = await api.experiments() })
 
