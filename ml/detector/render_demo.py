@@ -70,6 +70,13 @@ def fit_curve(points, samples: int = 24):
         return points
 
 
+def arrowhead(draw: ImageDraw.ImageDraw, end, angle: float, fill, size: int = 16):
+    x, y = end
+    for delta in (-0.42, 0.42):
+        draw.line([(x, y), (x - size * math.cos(angle + delta), y - size * math.sin(angle + delta))],
+                  fill=fill, width=4)
+
+
 def dashed(draw: ImageDraw.ImageDraw, points, fill, width=3, dash=12, gap=8):
     if len(points) < 2:
         return
@@ -134,12 +141,17 @@ class Track:
         return [tuple(p['center']) for p in rows[::3]]
 
     def pixel_velocity(self, t: int):
-        rows = [p for p in self.points if t - 500 <= p['timestamp_ms'] <= t and p.get('center')]
-        if len(rows) < 2:
+        rows = [p for p in self.points if t - 1000 <= p['timestamp_ms'] <= t and p.get('center')]
+        if len(rows) < 3:
             return 0.0, 0.0
-        a, b = rows[0], rows[-1]
-        dt = max((b['timestamp_ms'] - a['timestamp_ms']) / 1000.0, 1e-3)
-        return (b['center'][0] - a['center'][0]) / dt, (b['center'][1] - a['center'][1]) / dt
+        ts = np.array([p['timestamp_ms'] / 1000.0 for p in rows])
+        xs = np.array([p['center'][0] for p in rows])
+        ys = np.array([p['center'][1] for p in rows])
+        # Least-squares slope is much less sensitive to bbox jitter than a
+        # two-point difference.
+        vx = float(np.polyfit(ts, xs, 1)[0])
+        vy = float(np.polyfit(ts, ys, 1)[0])
+        return vx, vy
 
     def pixel_future(self, t: int, horizon_s: float = 2.0, dt_s: float = 0.1):
         p = self.at(t)
@@ -193,13 +205,16 @@ def draw_video_frame(frame, t, tracks, H_inv, sx, sy):
         pts = [(x * sx, y * sy) for x, y in tr.pixel_history(t, 1000)]
         pts = fit_curve(pts, samples=24)
         if len(pts) >= 2:
-            d.line(pts, fill=(color[0], color[1], color[2], 135), width=3)
+            d.line(pts, fill=(color[0], color[1], color[2], 75), width=2)
+        vx, vy = tr.pixel_velocity(t)
+        speed = math.hypot(vx, vy) * max(sx, sy)
         fut = [(x * sx, y * sy) for x, y in tr.pixel_future(t)]
         fut = smooth_points(fut, 3)
-        if len(fut) >= 2:
+        if len(fut) >= 2 and speed >= 18:
             dashed(d, [pts[-1] if pts else fut[0]] + fut, color, width=4)
-            d.ellipse([fut[-1][0] - 7, fut[-1][1] - 7, fut[-1][0] + 7, fut[-1][1] + 7], fill=color)
-            d.text((fut[len(fut) // 2][0] + 4, fut[len(fut) // 2][1] - 24),
+            arrowhead(d, fut[-1], math.atan2(fut[-1][1] - fut[-2][1], fut[-1][0] - fut[-2][0]), color)
+            d.ellipse([fut[-1][0] - 6, fut[-1][1] - 6, fut[-1][0] + 6, fut[-1][1] + 6], fill=color)
+            d.text((fut[-1][0] + 8, fut[-1][1] - 26),
                    '预测 2s', fill=color, font=font(18))
         b = p.get('bbox')
         if b:
@@ -234,7 +249,7 @@ def draw_video_frame(frame, t, tracks, H_inv, sx, sy):
         d.text((20, H - 104), f"场景风险指数 {risk['risk']:.2f}   |   仿真建议 {strategy}", fill=(255, 196, 92, 255), font=font(24))
     else:
         d.text((20, H - 122), '当前无有效冲突 / 风险不适用', fill=(143, 168, 196, 255), font=font(24))
-    d.text((20, H - 62), '实线=历史轨迹 1.8s  ·  虚线=CV 预测 2s  ·  风险指数不是事故概率  ·  策略不直接控制设备', fill=(143, 168, 196, 255), font=font(18))
+    d.text((20, H - 62), '实线=历史轨迹 1.0s  ·  虚线=CV 预测 2s  ·  风险指数不是事故概率  ·  策略不直接控制设备', fill=(143, 168, 196, 255), font=font(18))
     return cv2.cvtColor(np.array(Image.alpha_composite(image, overlay).convert('RGB')), cv2.COLOR_RGB2BGR)
 
 
