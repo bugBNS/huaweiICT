@@ -12,6 +12,7 @@ const videoName = ref('demo_cross.mp4')
 const timeline = ref(0)
 const busy = ref(false)
 const error = ref('')
+const videoSrc = '/media/zhixun_sample_annotated.mp4'
 
 const maxFrame = computed(() => Math.max(0, (tracks.value?.tracks[0]?.points.length || 1) - 1))
 const statusText = computed(() => ({
@@ -97,6 +98,20 @@ function onFile(event: Event) {
         </div>
       </div>
       <Warehouse3D :scenario="scenario" :tracks="tracks" :predictions="predictions" />
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+      <div class="card-head">
+        <h2>真实视频检测回放</h2>
+        <span class="tag detection">检测事实</span>
+      </div>
+      <video class="video-player" controls preload="metadata" :src="videoSrc">
+        浏览器不支持视频播放。
+      </video>
+      <p class="small" style="margin-top: 10px">
+        SDG 仓库仿真视频，经 YOLO11n 微调权重 + IoU 跟踪逐帧检测，框和轨迹 ID 直接画在视频上。
+        这是离线生成的真实推理结果，不是前端动画；任意上传视频的在线逐帧推理仍待 ModelArts 公网接口恢复。
+      </p>
     </div>
   </section>
 </template>

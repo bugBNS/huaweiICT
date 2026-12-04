@@ -43,6 +43,7 @@ ECS 通过 ModelArts 服务地址调用 `/predict`；API 侧只保存结果 URI�
 
 - ECS `ecs-6d22`（Ubuntu 22.04，1C1G）已运行 `zhixun-api` systemd 服务 + Nginx；
 - 前端：`http://60.204.175.190/`；
+- 视频检测回放：`http://60.204.175.190/media/zhixun_sample_annotated.mp4`（SDG 视频 + YOLO11n + IoU，见 `reports/annotated_video.md`）；
 - API：`http://60.204.175.190/v1/health`；
 - RDS MySQL `zhixun` 已建表，创建任务/复核写入成功；
 - Redis LPUSH/LPOP 成功；

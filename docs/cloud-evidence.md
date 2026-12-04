@@ -85,5 +85,5 @@
 
 说明：以上是 SDK/API 实测结果；控制台截图仍需补 `evidence/`。ModelArts 公网 endpoint 超时，不能写成“已调用成功”；需要在控制台确认公网访问/安全组或改用内网调用。
 
-前端实测截图：`evidence/frontend-live.png`（总览，API 已连接）、`evidence/strategy-live.png`（策略对比）。
+前端实测截图：`evidence/frontend-live.png`（总览，API 已连接）、`evidence/strategy-live.png`（策略对比）、`evidence/analysis-video-live.png`（视频检测回放）。
 
