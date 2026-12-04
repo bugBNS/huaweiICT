@@ -76,3 +76,7 @@ data/sdg_yolo/
 ml/detector/weights/
 *.jpg
 *.jpeg
+
+# ---------- 本地 API / 数据库 ----------
+data/api.db
+*.db

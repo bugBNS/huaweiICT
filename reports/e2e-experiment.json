@@ -1,0 +1,44 @@
+{
+  "scenario_count": 100,
+  "evaluated": 100,
+  "no_feasible_count": 0,
+  "keep_risk": {
+    "n": 100,
+    "mean": 0.7022,
+    "median": 0.7815,
+    "p90": 0.9584,
+    "max": 0.9881
+  },
+  "recommended_risk": {
+    "n": 100,
+    "mean": 0.0059,
+    "median": 0.0,
+    "p90": 0.0079,
+    "max": 0.1039
+  },
+  "risk_reduction": {
+    "n": 100,
+    "mean": 0.6963,
+    "median": 0.7574,
+    "p90": 0.9584,
+    "max": 0.9881
+  },
+  "delay_s": {
+    "n": 100,
+    "mean": 1.449,
+    "median": 1.4,
+    "p90": 2.2,
+    "max": 2.3
+  },
+  "recommended_strategy_counts": {
+    "F_SLOW_75": 36,
+    "F_SLOW_50": 59,
+    "KEEP": 5
+  },
+  "note": "Synthetic 100-scene batch; not real accident statistics; 100, not 500.",
+  "config": {
+    "horizon_s": 6.0,
+    "dt_s": 0.1,
+    "risk_cap": 0.45
+  }
+}

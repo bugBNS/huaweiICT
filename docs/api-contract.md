@@ -60,6 +60,10 @@ score 语义默认 `uncalibrated_model_score`，前端不要显示成事故概�
 
 非法请求返回 4xx，不要 200 里塞错误。
 
+### 本地 mock 实现（B-07）
+
+`services/api/main.py` 已实现上述路径，默认使用 SQLite + 确定性 demo run（`run_0042`）。`POST /v1/jobs` 当前直接返回 `succeeded` 的 mock 结果；`POST /v1/obs/presign` 返回 mock URL，不返回 AK/SK。ECS 上通过 `DATABASE_URL` 切 MySQL，Redis 队列见 `services/worker/`。真实 OBS/ModelArts 联调仍需云资源与截图。
+
 ## 本地校验
 
 ```powershell

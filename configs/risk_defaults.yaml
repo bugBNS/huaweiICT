@@ -1,0 +1,8 @@
+risk_distance_m: 3.0
+ttc_horizon_s: 4.0
+clearance_weight: 0.6
+ttc_weight: 0.4
+grid_resolution_m: 1.0
+person_radius_m: 0.35
+forklift_length_m: 2.2
+forklift_width_m: 1.2

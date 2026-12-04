@@ -1,10 +1,23 @@
 # 智巡卫士 2.0
 
-仓库骨架与 S-01 契约已放在 `schemas/`、`samples/`、`docs/api-contract.md`。A/C 先读样例 JSON，再写自己的模块。
+仓库骨架与 S-01 契约已放在 `schemas/`、`samples/`、`docs/api-contract.md`。
+
+## 代码模块
+
+| 目录 | 负责 | 内容 |
+|---|---|---|
+| `ml/` | A | 数据、检测、跟踪、标定、CV/CA 预测、A-06/A-07 脚手架 |
+| `services/inference/` | A | A-08 ModelArts / 本地推理服务 |
+| `sim/` | B | B-02 场景、B-03 动力学、B-04 风险、B-05 策略、B-06 排序、B-09 批量实验 |
+| `services/api/`、`services/worker/` | B | B-07 FastAPI + SQLite/MySQL + Redis 队列 |
+| `apps/web/` | C | C-02~C-08 Vue 3 + Vite + Three.js 工作台 |
+| `docs/`、`reports/` | 全员 | 契约、运行手册、实验记录 |
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m pytest tests/unit/test_schema_validation.py
+python -m pip install -r services/api/requirements.txt
+python -m pytest -q
+cd apps/web; npm install; npm run build
 ```
 
 ---
