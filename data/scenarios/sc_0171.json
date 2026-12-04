@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run_0171",
+  "scenario_id": "sc_0171",
+  "model_version": null,
+  "risk_rule_version": "risk-v0.1",
+  "coordinate_mode": "GROUND_METRIC",
+  "timestamp_ms": 0,
+  "name": "aisle_cross_0171",
+  "seed": 171,
+  "split": "train",
+  "width_m": 30.0,
+  "height_m": 20.0,
+  "obstacles": [
+    {
+      "name": "shelf_1",
+      "kind": "shelf",
+      "vertices": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          12.0,
+          2.0
+        ],
+        [
+          12.0,
+          5.0
+        ],
+        [
+          2.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "name": "shelf_2",
+      "kind": "shelf",
+      "vertices": [
+        [
+          18.0,
+          2.0
+        ],
+        [
+          28.0,
+          2.0
+        ],
+        [
+          28.0,
+          5.0
+        ],
+        [
+          18.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "name": "shelf_3",
+      "kind": "shelf",
+      "vertices": [
+        [
+          2.0,
+          15.0
+        ],
+        [
+          12.0,
+          15.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          2.0,
+          18.0
+        ]
+      ]
+    },
+    {
+      "name": "shelf_4",
+      "kind": "shelf",
+      "vertices": [
+        [
+          18.0,
+          15.0
+        ],
+        [
+          28.0,
+          15.0
+        ],
+        [
+          28.0,
+          18.0
+        ],
+        [
+          18.0,
+          18.0
+        ]
+      ]
+    }
+  ],
+  "wait_lines": [
+    {
+      "name": "wait_north",
+      "kind": "wait_line",
+      "vertices": [
+        [
+          14.4,
+          8.5
+        ],
+        [
+          15.6,
+          8.5
+        ],
+        [
+          15.6,
+          11.5
+        ],
+        [
+          14.4,
+          11.5
+        ]
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "p1",
+      "class": "person",
+      "start": [
+        15.0,
+        3.5
+      ],
+      "goal": [
+        15.0,
+        16.5
+      ],
+      "speed_mps": 1.06,
+      "reaction_time_s": 0.59,
+      "script": "cross_aisle"
+    },
+    {
+      "agent_id": "f1",
+      "class": "forklift",
+      "start": [
+        2.5,
+        11.0
+      ],
+      "goal": [
+        27.5,
+        11.0
+      ],
+      "speed_mps": 2.19,
+      "reaction_time_s": 1.15,
+      "script": "main_aisle"
+    }
+  ]
+}

@@ -15,10 +15,10 @@ cd apps/web && npm install && npm run dev
 
 ```bash
 python -m pytest -q
-python -m sim.batch_experiment --count 100 --out reports/e2e-experiment.json
+python -m sim.batch_experiment --count 500 --out reports/e2e-experiment.json
 ```
 
-当前覆盖：场景可复现、运动学、风险几何、策略排序、API 任务/结果/复核、S-01 schema。批量实验是 100 个合成场景，不是 500，也不是真实事故统计。
+当前覆盖：场景可复现、运动学、风险几何、策略排序、API 任务/结果/复核、S-01 schema。批量实验是 500 个合成场景，不是真实事故统计。
 
 ## RDS / Redis（云端）
 

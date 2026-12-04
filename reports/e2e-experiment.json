@@ -1,41 +1,43 @@
 {
-  "scenario_count": 100,
-  "evaluated": 100,
+  "scenario_count": 500,
+  "evaluated": 500,
   "no_feasible_count": 0,
   "keep_risk": {
-    "n": 100,
-    "mean": 0.7022,
-    "median": 0.7815,
-    "p90": 0.9584,
-    "max": 0.9881
+    "n": 500,
+    "mean": 0.6733,
+    "median": 0.7367,
+    "p90": 0.957,
+    "max": 0.9985
   },
   "recommended_risk": {
-    "n": 100,
-    "mean": 0.0059,
+    "n": 500,
+    "mean": 0.0078,
     "median": 0.0,
-    "p90": 0.0079,
-    "max": 0.1039
+    "p90": 0.0075,
+    "max": 0.3227
   },
   "risk_reduction": {
-    "n": 100,
-    "mean": 0.6963,
-    "median": 0.7574,
-    "p90": 0.9584,
-    "max": 0.9881
+    "n": 500,
+    "mean": 0.6656,
+    "median": 0.7198,
+    "p90": 0.957,
+    "max": 0.9985
   },
   "delay_s": {
-    "n": 100,
-    "mean": 1.449,
+    "n": 500,
+    "mean": 1.4464,
     "median": 1.4,
     "p90": 2.2,
     "max": 2.3
   },
   "recommended_strategy_counts": {
-    "F_SLOW_75": 36,
-    "F_SLOW_50": 59,
-    "KEEP": 5
+    "F_SLOW_75": 199,
+    "F_SLOW_50": 273,
+    "KEEP": 21,
+    "P_YIELD": 3,
+    "F_STOP": 4
   },
-  "note": "Synthetic 100-scene batch; not real accident statistics; 100, not 500.",
+  "note": "Synthetic 500-scene batch; not real accident statistics.",
   "config": {
     "horizon_s": 6.0,
     "dt_s": 0.1,

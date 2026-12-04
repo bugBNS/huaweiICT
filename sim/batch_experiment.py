@@ -64,7 +64,7 @@ def run_batch(count: int, horizon_s: float = 6.0, dt_s: float = 0.1) -> dict:
         "risk_reduction": summary(reductions),
         "delay_s": summary(delays),
         "recommended_strategy_counts": dict(strategies),
-        "note": "Synthetic 100-scene batch; not real accident statistics; 100, not 500.",
+        "note": f"Synthetic {len(scenarios)}-scene batch; not real accident statistics.",
         "config": {"horizon_s": horizon_s, "dt_s": dt_s, "risk_cap": 0.45},
     }
 
