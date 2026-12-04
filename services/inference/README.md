@@ -127,7 +127,7 @@ python -m pytest -q tests/unit/test_inference_service.py
 
 ```bash
 docker build -f services/inference/Dockerfile -t zhixun-inference:0.1 .
-docker run --rm -p 8000:8000 \
+docker run --rm -p 8080:8080 \
   -v "$PWD/yolo11n.pt:/models/yolo11n.pt:ro" \
   -e MODEL_PATH=/models/yolo11n.pt \
   -e INFERENCE_DEVICE=cpu \
