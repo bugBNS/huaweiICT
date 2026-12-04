@@ -43,6 +43,33 @@ def g2p(matrix: np.ndarray, x: float, y: float, sx: float, sy: float):
     return float(v[0] / v[2] * sx), float(v[1] / v[2] * sy)
 
 
+def smooth_points(points, window: int = 5):
+    if len(points) < 3:
+        return points
+    out = []
+    for i in range(len(points)):
+        lo, hi = max(0, i - window // 2), min(len(points), i + window // 2 + 1)
+        xs = [p[0] for p in points[lo:hi]]
+        ys = [p[1] for p in points[lo:hi]]
+        out.append((sum(xs) / len(xs), sum(ys) / len(ys)))
+    return out
+
+
+def fit_curve(points, samples: int = 24):
+    """Fit a low-order smooth curve; used only for the visual history trail."""
+    if len(points) < 4:
+        return points
+    arr = np.asarray(points, dtype=float)
+    k = np.arange(len(arr), dtype=float)
+    try:
+        cx = np.polyfit(k, arr[:, 0], 2)
+        cy = np.polyfit(k, arr[:, 1], 2)
+        grid = np.linspace(0, len(arr) - 1, samples)
+        return list(zip(np.polyval(cx, grid), np.polyval(cy, grid)))
+    except Exception:
+        return points
+
+
 def dashed(draw: ImageDraw.ImageDraw, points, fill, width=3, dash=12, gap=8):
     if len(points) < 2:
         return
@@ -100,6 +127,28 @@ class Track:
         return [(p['x'] + vx * k * dt_s, p['y'] + vy * k * dt_s)
                 for k in range(1, int(horizon_s / dt_s) + 1)]
 
+    def pixel_history(self, t: int, window_ms: int = 1800):
+        rows = [p for p in self.points if t - window_ms <= p['timestamp_ms'] <= t and p.get('center')]
+        # Native 30 fps bbox centres carry detector jitter; sample at 10 fps
+        # before drawing the visible trail.
+        return [tuple(p['center']) for p in rows[::3]]
+
+    def pixel_velocity(self, t: int):
+        rows = [p for p in self.points if t - 500 <= p['timestamp_ms'] <= t and p.get('center')]
+        if len(rows) < 2:
+            return 0.0, 0.0
+        a, b = rows[0], rows[-1]
+        dt = max((b['timestamp_ms'] - a['timestamp_ms']) / 1000.0, 1e-3)
+        return (b['center'][0] - a['center'][0]) / dt, (b['center'][1] - a['center'][1]) / dt
+
+    def pixel_future(self, t: int, horizon_s: float = 2.0, dt_s: float = 0.1):
+        p = self.at(t)
+        if p is None or not p.get('center'):
+            return []
+        vx, vy = self.pixel_velocity(t)
+        return [(p['center'][0] + vx * k * dt_s, p['center'][1] + vy * k * dt_s)
+                for k in range(1, int(horizon_s / dt_s) + 1)]
+
 
 def risk_for(tracks: dict[str, Track], t: int):
     forklifts = [tr for tr in tracks.values() if tr.cls == 'forklift' and tr.at(t)]
@@ -139,19 +188,19 @@ def draw_video_frame(frame, t, tracks, H_inv, sx, sy):
         if p is None:
             continue
         color = colors[tr.cls]
-        # history
-        hist = tr.history(t, 1800)
-        pts = [g2p(H_inv, q['x'], q['y'], sx, sy) for q in hist]
-        pts = [q for q in pts if q]
+        # Use bbox centres for the visible trail; ground->pixel projections from
+        # fragmented tracks were noisy and made the demo look chaotic.
+        pts = [(x * sx, y * sy) for x, y in tr.pixel_history(t, 1000)]
+        pts = fit_curve(pts, samples=24)
         if len(pts) >= 2:
-            d.line(pts, fill=color, width=4)
-        # prediction
-        fut = [g2p(H_inv, x, y, sx, sy) for x, y in tr.future(t)]
-        fut = [q for q in fut if q]
+            d.line(pts, fill=(color[0], color[1], color[2], 135), width=3)
+        fut = [(x * sx, y * sy) for x, y in tr.pixel_future(t)]
+        fut = smooth_points(fut, 3)
         if len(fut) >= 2:
             dashed(d, [pts[-1] if pts else fut[0]] + fut, color, width=4)
             d.ellipse([fut[-1][0] - 7, fut[-1][1] - 7, fut[-1][0] + 7, fut[-1][1] + 7], fill=color)
-        # box
+            d.text((fut[len(fut) // 2][0] + 4, fut[len(fut) // 2][1] - 24),
+                   '预测 2s', fill=color, font=font(18))
         b = p.get('bbox')
         if b:
             x1, y1, x2, y2 = b['x1'] * sx, b['y1'] * sy, b['x2'] * sx, b['y2'] * sy
@@ -162,8 +211,11 @@ def draw_video_frame(frame, t, tracks, H_inv, sx, sy):
 
     risk = risk_for(tracks, t)
     if risk:
-        cx, cy = g2p(H_inv, risk['x'], risk['y'], sx, sy)
-        if cx is not None:
+        f = tracks.get('f1').at(t) if tracks.get('f1') else None
+        p = tracks.get('p1').at(t) if tracks.get('p1') else None
+        if f and p and f.get('center') and p.get('center'):
+            cx = (f['center'][0] + p['center'][0]) / 2 * sx
+            cy = (f['center'][1] + p['center'][1]) / 2 * sy
             r = 40 + 90 * risk['risk']
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 70, 90, int(35 + 80 * risk['risk'])))
             d.text((cx - 58, cy - 12), '风险热区（仿真）', fill=(255, 210, 210, 255), font=font(20))
@@ -214,7 +266,10 @@ def still(path, caption):
 
 def render(video_path, tracks_path, calibration_path, out_path, ui_paths):
     data = json.loads(Path(tracks_path).read_text(encoding='utf-8'))
-    tracks = {raw['track_id']: Track(raw) for raw in data['tracks']}
+    all_tracks = {raw['track_id']: Track(raw) for raw in data['tracks']}
+    # Keep the main forklift/pedestrian pair; fragmented short tracks made the
+    # video unreadable and were not used by the risk pair anyway.
+    tracks = {k: v for k, v in all_tracks.items() if k in {'f1', 'p1'}}
     calib = json.loads(Path(calibration_path).read_text(encoding='utf-8'))
     Hmat = np.array(calib['homography_pixel_to_ground'], dtype=float)
     H_inv = np.linalg.inv(Hmat)
