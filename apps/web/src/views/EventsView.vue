@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { api } from '../api'
 
 const experiments = ref<any>(null)
+const demoVideo = '/media/zhixun_demo_full.mp4'
 
 onMounted(async () => { experiments.value = await api.experiments() })
 
@@ -54,6 +55,16 @@ const events = [
         </div>
         <p class="small" style="margin-top: 12px">{{ experiments?.note }}</p>
       </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+      <div class="card-head"><h2>完整演示视频</h2><span class="tag simulation">仿真推演</span></div>
+      <video class="video-player" controls preload="metadata" :src="demoVideo">
+        浏览器不支持视频播放。
+      </video>
+      <p class="small" style="margin-top: 10px">
+        25 秒完整链路：真实 SDG 视频检测/跟踪/历史轨迹/2 秒预测/风险 HUD/策略建议 + 总览/策略页/视频页截图。
+      </p>
     </div>
 
     <div class="card" style="margin-top: 16px">
