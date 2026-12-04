@@ -69,3 +69,21 @@
 |---|---|
 | 状态 | 未申请 / 配额中 / 已开通 / W1 用 ECS 容器代替 |
 | 说明 | |
+
+## 2026-12-04 实测（cn-east-3）
+
+| 资源 | 实测结果 |
+|---|---|
+| VPC / 子网 | `zhixun-vpc` / `zhixun-subnet`，`192.168.1.0/24` |
+| ECS | `ecs-6d22`，1C1G，Ubuntu 22.04，EIP `60.204.175.190` |
+| RDS | `zhixun-mysql`，内网 `192.168.1.112:3306`，库 `zhixun`，表 `analysis_jobs/run_results/reviews` |
+| Redis | `zhixun-redis`，内网 `192.168.1.53:6379`，无密码；LPUSH/LPOP 成功 |
+| OBS | `zhixun-dev-sunhaoran-2026`，`ping.txt` 上传/下载 200 |
+| API | `http://60.204.175.190/v1/health` 200；创建任务/查询/复核写入 RDS |
+| 前端 | `http://60.204.175.190/` 200，Nginx 反代 `/v1` |
+| ModelArts | `service-a16c` 状态 RUNNING，镜像 `zhixun/inference:0.1`；公网地址从本地/ECS 访问超时，**未验证调用** |
+
+说明：以上是 SDK/API 实测结果；控制台截图仍需补 `evidence/`。ModelArts 公网 endpoint 超时，不能写成“已调用成功”；需要在控制台确认公网访问/安全组或改用内网调用。
+
+前端实测截图：`evidence/frontend-live.png`（总览，API 已连接）、`evidence/strategy-live.png`（策略对比）。
+

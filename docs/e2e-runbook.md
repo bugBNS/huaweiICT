@@ -39,7 +39,18 @@ ECS 通过 ModelArts 服务地址调用 `/predict`；API 侧只保存结果 URI�
 - 仓库不提交 AK/SK、模型权重、原始视频；
 - 费用/清理见 `infra/huaweicloud/cost-and-cleanup.md`。
 
+## 2026-12-04 云端实测
+
+- ECS `ecs-6d22`（Ubuntu 22.04，1C1G）已运行 `zhixun-api` systemd 服务 + Nginx；
+- 前端：`http://60.204.175.190/`；
+- API：`http://60.204.175.190/v1/health`；
+- RDS MySQL `zhixun` 已建表，创建任务/复核写入成功；
+- Redis LPUSH/LPOP 成功；
+- OBS `ping.txt` 上传/下载 200；
+- ModelArts `service-a16c` 状态 RUNNING，但公网 endpoint 从本地/ECS 访问超时，**未验证 `/predict`**。
+
 ## 当前边界
 
-- 云端 RDS/Redis/ModelArts 的联调需要账号权限和费用；本地只验证了 mock/SQLite 链路；
+- 云端 RDS/Redis 已实测；ModelArts 公网调用仍未验证；
+- API 当前返回确定性 demo run，不是实时视频推理结果；
 - 不能把 mock 结果写成真实云端证据。
